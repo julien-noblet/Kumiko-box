@@ -1,28 +1,18 @@
-# Coffret Kumiko Print-in-Place pour Gabarits Sashiko
+# Coffret Kumiko Kiribako pour Gabarits Sashiko (Zéro charnière, sans supports)
 
-Boîte cadeau paramétrable en OpenSCAD pour ranger des gabarits de Sashiko (120×120 mm par défaut), optimisée pour une impression **Print-in-Place sans supports** sur **Prusa CORE One** (plateau 250×220 mm).
+Boîte cadeau paramétrable en OpenSCAD pour ranger des gabarits de Sashiko (`120×120 mm` par défaut), conçue pour une **impression facile, rapide et solide en couches de 0,2 mm sans aucun support** sur **Prusa CORE One** (plateau 250×220 mm).
 
-## Structure du projet
+## Caractéristiques
 
-- [kumiko_sashiko_box.scad](kumiko_sashiko_box.scad) — Fichier principal paramétrable (dimensions, hauteur de pile, choix du système de fermeture, mode impression / aperçu).
-- [lib/kumiko_asanoha.scad](lib/kumiko_asanoha.scad) — Générateur de motif **Kumiko Asanoha** (feuille de chanvre) en bas-relief et gravure.
-- [lib/pip_hinge.scad](lib/pip_hinge.scad) — Charnière captive biconique Print-in-Place sans supports.
-- `closures/` — 3 modules de fermeture interchangeables via le paramètre `closure_type` :
-  - [closures/snap_fit.scad](closures/snap_fit.scad) (`"snap"`) : Clips et ergots souples 100 % imprimés + onglets de préhension.
-  - [closures/magnets.scad](closures/magnets.scad) (`"magnet"`) : Poches pour aimants néodymes (Ø6×2 mm par défaut).
-  - [closures/rotary_latch.scad](closures/rotary_latch.scad) (`"latch"`) : Loquet rotatif japonais encastré Print-in-Place.
+- **Zéro charnière qui dépasse** : design épuré style coffret japonais *Kiribako*, avec couvercle amovible aimanté (guidé par 2 pions coniques) et façade avant amovible aimantée pour glisser les gabarits à plat.
+- **Impression 100 % à plat sans supports** en 3 pièces (`render_part` : `"base"`, `"front"`, `"lid"`).
+- **Motif Kumiko Asanoha** et textes **"刺し子 / さしこ"** + **"乃衣美 / ノエミ"** entièrement paramétrables.
 
-## Paramètres recommandés (PrusaSlicer / CORE One)
+## Astuce bicolore (PrusaSlicer)
 
-- **Buse** : 0.4 mm
-- **Hauteur de couche** : 0.20 mm (Structural ou Speed)
-- **Matériau** : PLA, PLA mat (très joli pour le style bois/papier japonais) ou PETG
-- **Supports** : **Aucun** (`print_layout = true`)
-- **Remplissage** : 15 % Gyroid, 3 périmètres
-- **Empreinte sur plateau** : ~130 × 170 mm (hauteur ~100 mm)
+Sur les pièces `"front"` et `"lid"`, ajoutez un **changement de couleur (M600) à `Z = 2,20 mm`** : le fond reste dans la couleur principale (ex. bois foncé/noir) et tout le motif Kumiko + `"刺し子 / さしこ"` ressort dans la couleur d'accent (ex. doré/crème).
 
-## Première mise en mouvement après impression
+## Assemblage
 
-1. Laissez refroidir complètement le plateau avant de décoller la boîte.
-2. Actionnez doucement les deux vantaux supérieurs et la façade avant pour libérer les charnières captives.
-3. Si vous utilisez `closure_type = "latch"`, tournez délicatement le loquet rotatif encastré sur la façade avant.
+1. Collez les 12 aimants `Ø6×2 mm` dans leurs poches (4 paires pour le couvercle, 2 paires pour la façade avant — vérifiez la polarité avant collage).
+2. Posez la façade avant et le couvercle : tout s'aligne et tient magnétiquement, sans aucune charnière visible.

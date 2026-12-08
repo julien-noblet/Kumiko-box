@@ -18,7 +18,6 @@ fail() {
     FAIL=$((FAIL + 1))
 }
 
-# Vérifie qu'une intersection OpenSCAD est bien vide (aucune collision/fusion)
 assert_no_intersection() {
     local label="$1"
     shift
@@ -42,15 +41,14 @@ assert_no_intersection() {
     fi
 }
 
-# Vérifie le manifold et les dimensions sur plateau Prusa CORE One (250x220x270)
 assert_printable_and_bounds() {
     local label="$1"
     local max_x="$2"
     local max_y="$3"
     local max_z="$4"
     shift 4
-    local out_stl="$TMP_DIR/full.stl"
-    local log_file="$TMP_DIR/full.log"
+    local out_stl="$TMP_DIR/part.stl"
+    local log_file="$TMP_DIR/part.log"
     rm -f "$out_stl"
     if ! openscad -o "$out_stl" --export-format asciistl "$@" "$ROOT_DIR/kumiko_sashiko_box.scad" >"$log_file" 2>&1; then
         fail "$label (échec export STL : $(cat "$log_file" | tr '\n' ' '))"
@@ -62,7 +60,6 @@ assert_printable_and_bounds() {
         return
     fi
 
-    # Calcul de la bounding box depuis les sommets ASCII STL
     local bounds
     bounds=$(awk '
         /^[ \t]*vertex[ \t]+/ {
@@ -73,11 +70,10 @@ assert_printable_and_bounds() {
             if (z<zmin) zmin=z; if (z>zmax) zmax=z;
         }
         END {
-            printf "%.2f %.2f %.2f %.2f %.2f %.2f %.2f %.2f %.2f",
-                xmax-xmin, ymax-ymin, zmax-zmin, xmin, xmax, ymin, ymax, zmin, zmax
+            printf "%.2f %.2f %.2f %.2f", xmax-xmin, ymax-ymin, zmax-zmin, zmin
         }' "$out_stl")
 
-    read -r dx dy dz xmin xmax ymin ymax zmin zmax <<< "$bounds"
+    read -r dx dy dz zmin <<< "$bounds"
     local ok
     ok=$(awk -v dx="$dx" -v dy="$dy" -v dz="$dz" -v zmin="$zmin" \
              -v mx="$max_x" -v my="$max_y" -v mz="$max_z" \
@@ -90,25 +86,21 @@ assert_printable_and_bounds() {
     fi
 }
 
-for closure in snap magnet latch; do
-    echo "=== Test Print-in-Place (closure_type=$closure) ==="
-    assert_printable_and_bounds "[$closure] Export STL + plateau CORE One (250x220x270)" 250 220 270 \
-        -D 'print_layout=true' -D "closure_type=\"$closure\""
-    assert_no_intersection "[$closure] Pas de fusion base <-> façade avant" \
-        -D 'check="base_vs_front"' -D 'print_layout=true' -D "closure_type=\"$closure\""
-    assert_no_intersection "[$closure] Pas de fusion base <-> vantail gauche" \
-        -D 'check="base_vs_door_left"' -D 'print_layout=true' -D "closure_type=\"$closure\""
-    assert_no_intersection "[$closure] Pas de fusion base <-> vantail droit" \
-        -D 'check="base_vs_door_right"' -D 'print_layout=true' -D "closure_type=\"$closure\""
-    assert_no_intersection "[$closure] Pas de fusion façade <-> vantaux" \
-        -D 'check="front_vs_door_left"' -D 'print_layout=true' -D "closure_type=\"$closure\""
-
-    echo "=== Test Boîte fermée & gabarit 120x120x30 (closure_type=$closure) ==="
-    assert_no_intersection "[$closure] Dégagement gabarit 120x120x30" \
-        -D 'check="stencil_clearance"' -D 'print_layout=false' -D "closure_type=\"$closure\""
-    assert_no_intersection "[$closure] Pas de collision vantail gauche <-> vantail droit" \
-        -D 'check="door_left_vs_door_right"' -D 'print_layout=false' -D "closure_type=\"$closure\""
+echo "=== Export STL & Plateau CORE One (250x220x270) par pièce ==="
+for part in base front lid; do
+    assert_printable_and_bounds "[part=$part] Export STL + plateau" 250 220 270 \
+        -D 'print_layout=true' -D "render_part=\"$part\""
 done
+
+echo "=== Test Boîte fermée & gabarit 120x120x30 ==="
+assert_no_intersection "Pas de collision base <-> façade avant" \
+    -D 'check="base_vs_front"' -D 'print_layout=false'
+assert_no_intersection "Pas de collision base <-> couvercle" \
+    -D 'check="base_vs_lid"' -D 'print_layout=false'
+assert_no_intersection "Pas de collision façade <-> couvercle" \
+    -D 'check="front_vs_lid"' -D 'print_layout=false'
+assert_no_intersection "Dégagement gabarit 120x120x30" \
+    -D 'check="stencil_clearance"' -D 'print_layout=false'
 
 echo "=== Test Paramétrique (100x100x15 et 150x140x50) ==="
 assert_no_intersection "[param 100x100x15] Dégagement gabarit" \

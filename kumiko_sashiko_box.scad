@@ -1,22 +1,16 @@
 // ============================================================================
-// Boîte Kumiko Print-in-Place pour Gabarits Sashiko (120x120 mm par défaut)
+// Coffret Kumiko style Kiribako pour Gabarits Sashiko (Zéro charnière, sans supports)
 // ============================================================================
-// Conçue pour être imprimée en une seule pièce (Print-in-Place) sans supports
-// sur une imprimante Prusa CORE One (plateau 250x220 mm) ou équivalent.
-//
-// Caractéristiques :
-// - Dimensions des gabarits et hauteur de pile entièrement paramétrables
-// - Couvercle à deux vantaux japonais imprimés à la verticale (90°)
-// - Façade avant rabattable à plat pour glisser facilement les gabarits
-// - Motif Kumiko Asanoha (feuille de chanvre) en bas-relief sur paroi pleine
-// - 3 systèmes de fermeture modulaires sélectionnables ("snap", "magnet", "latch")
+// Conçu pour une impression ultra facile, propre et solide en 0,2 mm sans supports
+// sur Prusa CORE One (plateau 250x220 mm) :
+//   - 3 pièces imprimées séparément à plat (corps, façade avant, couvercle)
+//   - Zéro charnière qui dépasse : façade avant amovible aimantée + couvercle
+//     emboîtable aimanté guidé par 2 pions de centrage coniques
+//   - Motif Kumiko Asanoha + textes sur le dessus (compatible bicolore à Z=2,2 mm)
 // ============================================================================
 
 include <lib/kumiko_asanoha.scad>
-include <lib/pip_hinge.scad>
-include <closures/snap_fit.scad>
 include <closures/magnets.scad>
-include <closures/rotary_latch.scad>
 
 /* [Dimensions des gabarits] */
 // Largeur du gabarit (mm)
@@ -28,28 +22,24 @@ stack_h = 30; // [10:1:100]
 // Jeu latéral autour des gabarits, par côté (mm)
 inner_clearance = 1.0; // [0.5:0.1:3.0]
 
-/* [Fermeture et disposition] */
-// Système de fermeture : "snap" (clips), "magnet" (aimants), "latch" (loquet rotatif)
-closure_type = "snap"; // ["snap", "magnet", "latch"]
-// true = à plat prêt pour l'impression Print-in-Place ; false = aperçu boîte fermée
+/* [Disposition et export] */
+// true = pièces à plat prêtes pour l'impression ; false = aperçu coffret fermé
 print_layout = true;
-// Pièce à afficher ("all", "base", "front", "door_left", "door_right", "none")
-render_part = "all"; // ["all", "base", "front", "door_left", "door_right", "none"]
-// Angle d'ouverture des vantaux en mode aperçu (0 = fermé, 90 = vertical)
-preview_door_angle = 0; // [0:5:90]
-// Angle d'ouverture de la façade en mode aperçu (0 = fermé, 90 = à plat)
-preview_front_angle = 0; // [0:5:90]
+// Pièce à afficher ("all", "base", "front", "lid", "none")
+render_part = "all"; // ["all", "base", "front", "lid", "none"]
+// Décalage d'ouverture du couvercle en mode aperçu (mm)
+preview_lid_lift = 0; // [0:5:60]
+// Décalage d'ouverture de la façade en mode aperçu (mm)
+preview_front_pull = 0; // [0:5:60]
 
-/* [Paramètres d'impression et tolérances] */
+/* [Paramètres d'impression] */
 // Épaisseur du fond plein des parois (mm)
 backing_t = 2.0; // [1.2:0.2:4.0]
 // Épaisseur du relief Kumiko (mm)
 relief_t = 1.2; // [0.6:0.2:2.4]
 // Épaisseur du fond de la boîte (mm)
 bottom_t = 2.4; // [1.6:0.2:4.0]
-// Jeu radial des charnières Print-in-Place (mm)
-hinge_clearance = 0.35; // [0.25:0.05:0.55]
-// Jeu entre pièces mobiles adjacentes (mm)
+// Jeu entre pièces assemblées (mm)
 pip_gap = 0.45; // [0.3:0.05:0.8]
 
 /* [Motif Kumiko Asanoha] */
@@ -61,28 +51,28 @@ kumiko_rib_w = 1.4; // [1.0:0.1:2.4]
 kumiko_frame_w = 4.0; // [2.5:0.5:8.0]
 
 /* [Gravure texte] */
-// Afficher le cartouche avec texte gravé sur la façade avant
+// Afficher le cartouche avec texte en relief sur la façade avant
 show_label = true;
-// Texte japonais gravé (façade avant)
+// Texte japonais (façade avant)
 label_text = "刺し子";
 // Furigana en Hiragana au-dessus du 1er texte (laisser vide pour masquer)
 label_furigana = "さしこ";
-// Taille du texte gravé (mm)
+// Taille du 1er texte (mm)
 label_size = 7.0; // [4.0:0.5:14.0]
-// Afficher le 2nd texte gravé (ex: prénom / dédicace)
+// Afficher le 2nd texte gravé
 show_label2 = true;
-// 2nd texte japonais gravé
+// 2nd texte japonais
 label2_text = "乃衣美";
 // Furigana en Katakana au-dessus du 2nd texte (laisser vide pour masquer)
 label2_furigana = "ノエミ";
-// Taille du 2nd texte gravé (mm)
+// Taille du 2nd texte (mm)
 label2_size = 12.0; // [4.0:0.5:24.0]
 // Emplacement du 2nd texte : "bottom" (fond intérieur) ou "back" (paroi arrière)
 label2_place = "bottom"; // ["bottom", "back"]
 // Police installée sur le système
 label_font = "Noto Serif CJK JP:style=Bold";
 
-/* [Aimants (si closure_type == "magnet")] */
+/* [Aimants] */
 // Diamètre de la poche aimant (mm, ex: 6.2 pour aimant Ø6 mm)
 magnet_d = 6.2; // [4.0:0.1:10.5]
 // Profondeur de la poche aimant (mm, ex: 2.2 pour aimant 2 mm)
@@ -90,10 +80,10 @@ magnet_h = 2.2; // [1.2:0.1:4.0]
 
 /* [Paramètres dérivés] */
 wall_t = backing_t + relief_t;
-hinge_r = wall_t;
+front_boss_space = 0; // Les plots d'angle sont entièrement au-dessus de la pile
 inner_w = stencil_w + 2 * inner_clearance;
-inner_d = stencil_d + 2 * inner_clearance + hinge_r;
-inner_h = stack_h + (closure_type == "magnet" ? 2 * (magnet_d + 2.4) - wall_t + 1.0 : hinge_r + 1.5);
+inner_d = stencil_d + 2 * inner_clearance;
+inner_h = stack_h + (magnet_d + 4.2) + (magnet_d + 2.4 - wall_t + 2.6) + 1.0;
 outer_w = inner_w + 2 * wall_t;
 outer_d = inner_d + 2 * wall_t;
 box_h = bottom_t + inner_h;
@@ -104,12 +94,9 @@ y_mid = inner_d / 2;
 // 1. Corps principal de la boîte (fond + parois gauche, droite, arrière)
 // ============================================================================
 module base_box() {
-    front_hinge_len = min(84, inner_w - 16);
-    door_hinge_len = min(100, outer_d - 16);
-
     difference() {
         union() {
-            // Fond plein (de y = 0 à inner_d + wall_t)
+            // Fond plein
             translate([-outer_w / 2, 0, 0])
                 cube([outer_w, inner_d + wall_t, bottom_t]);
 
@@ -132,36 +119,37 @@ module base_box() {
             if (show_label2 && label2_place == "back") {
                 has_f2 = (label2_furigana != "");
                 c2_w = min(outer_w * 0.70, max(24.0, label2_size * len(label2_text) * 2.0));
-                c2_h = min(box_h * 0.62, max(10.0, label2_size * (has_f2 ? 2.15 : 1.65)));
+                c2_h = min(box_h * 0.62, max(10.0, label2_size * (has_f2 ? 2.40 : 1.65)));
                 translate([-c2_w / 2, inner_d, box_h / 2 - c2_h / 2])
                     cube([c2_w, wall_t, c2_h]);
             }
 
-            // Ajouts du module de fermeture choisi
-            if (closure_type == "snap") {
-                closure_snap_box_add(inner_w, wall_t, box_h, pip_gap);
-            } else if (closure_type == "magnet") {
-                closure_magnet_box_add(inner_w, inner_d, wall_t, box_h, pip_gap, magnet_d, magnet_h);
-            } else if (closure_type == "latch") {
-                closure_latch_box_add(inner_w, wall_t, box_h);
+            // Plots aimants (avant pour façade + latéraux pour couvercle)
+            closure_magnet_box_add(inner_w, inner_d, wall_t, box_h, pip_gap, magnet_d, magnet_h);
+
+            // 2 pions coniques de centrage du couvercle sur la paroi arrière
+            for (sx = [-1, 1]) {
+                translate([sx * (outer_w * 0.25), inner_d + backing_t / 2, box_h])
+                    cylinder(h = 1.6, r1 = 1.6, r2 = 0.9, $fn = 24);
+            }
+
+            // 2 tenons de maintien mécanique en bas de la façade avant (sous z = bottom_t)
+            for (sx = [-1, 1]) {
+                hull() {
+                    translate([sx * 35 - 3.0, -0.1, 0])
+                        cube([6.0, 0.2, 1.6]);
+                    translate([sx * 35 - 2.6, -1.6, 0])
+                        cube([5.2, 0.2, 1.4]);
+                }
             }
         }
 
-        // Chanfrein d'accès avant sur le fond pour glisser facilement un ongle sous le dernier gabarit
-        translate([-inner_w / 2 + 14, hinge_r + 1.5, bottom_t - 0.8])
+        // Chanfrein d'accès avant sur le fond pour saisir le dernier gabarit
+        translate([-inner_w / 2 + 14, front_boss_space + 0.5, bottom_t - 0.8])
             rotate([-6, 0, 0])
                 cube([inner_w - 28, 7, 2]);
 
-        // Dégagements pour les segments mobiles (B) des charnières
-        translate([0, 0, wall_t])
-            pip_hinge_clearance_x(front_hinge_len, hinge_r, pip_gap, 0.4, 5, cut_part = "B");
-        for (sx = [-1, 1]) {
-            translate([sx * (outer_w / 2 - wall_t), y_mid, box_h])
-                rotate([0, 0, 90])
-                    pip_hinge_clearance_x(door_hinge_len, hinge_r, pip_gap, 0.4, 5, cut_part = "B");
-        }
-
-        // Gravure du 2nd texte ("乃衣美" + furigana Katakana "ノエミ" par défaut)
+        // Gravure du 2nd texte ("乃衣美" + furigana Katakana "ノエミ")
         if (show_label2) {
             has_f2 = (label2_furigana != "");
             f2_size = max(3.4, label2_size * 0.38);
@@ -191,7 +179,7 @@ module base_box() {
                     }
             } else if (label2_place == "back") {
                 c2_w = min(outer_w * 0.70, max(24.0, label2_size * len(label2_text) * 2.0));
-                c2_h = min(box_h * 0.62, max(10.0, label2_size * (has_f2 ? 2.15 : 1.65)));
+                c2_h = min(box_h * 0.62, max(10.0, label2_size * (has_f2 ? 2.40 : 1.65)));
                 t2_size = min(label2_size, c2_h * (has_f2 ? 0.48 : 0.65));
                 f2_back_size = max(3.2, t2_size * 0.42);
                 deboss2_d = min(0.8, relief_t);
@@ -228,229 +216,154 @@ module base_box() {
             }
         }
 
-        // Soustractions du module de fermeture choisi
-        if (closure_type == "magnet") {
-            closure_magnet_box_sub(inner_w, inner_d, wall_t, box_h, pip_gap, magnet_d, magnet_h);
-        }
-    }
-
-    // Charnières fixes (partie A) ajoutées après les dégagements
-    translate([0, 0, wall_t])
-        pip_hinge_x(
-            len = front_hinge_len,
-            r_outer = hinge_r,
-            clearance = hinge_clearance,
-            segments = 5,
-            part = "A",
-            arm_dir = [1, -0.35],
-            arm_len = 2.8,
-            arm_thick = bottom_t
-        );
-
-    for (sx = [-1, 1]) {
-        translate([sx * (outer_w / 2 - wall_t), y_mid, box_h])
-            rotate([0, 0, 90])
-                pip_hinge_x(
-                    len = door_hinge_len,
-                    r_outer = hinge_r,
-                    clearance = hinge_clearance,
-                    segments = 5,
-                    part = "A",
-                    arm_dir = [-sx, -1],
-                    arm_len = 3.5,
-                    arm_thick = wall_t
-                );
+        // Poches aimants sur le corps
+        closure_magnet_box_sub(inner_w, inner_d, wall_t, box_h, pip_gap, magnet_d, magnet_h);
     }
 }
 
 // ============================================================================
-// 2. Façade avant rabattable (modélisée en position fermée)
+// 2. Façade avant amovible aimantée (imprimée à plat, relief & texte dessus)
 // ============================================================================
 module front_wall_closed() {
-    front_hinge_len = min(84, inner_w - 16);
     fw_w = inner_w - 2 * pip_gap;
-    fw_z_start = hinge_r + pip_gap;
-    fw_h = box_h - fw_z_start;
-    deboss_d = min(0.8, relief_t);
+    fw_z_start = 0.2;
+    fw_h = box_h - fw_z_start - 0.3;
     has_f1 = (label_furigana != "");
     cartouche_w = min(fw_w * 0.70, max(24.0, label_size * len(label_text) * 2.0));
     cartouche_h = min(fw_h * 0.64, max(10.0, label_size * (has_f1 ? 2.40 : 1.65)));
-    cartouche_z = (closure_type == "latch")
-        ? max(fw_z_start + cartouche_h / 2 + 3.5, (fw_z_start + box_h - 15.5) / 2)
-        : fw_z_start + fw_h / 2;
+    cartouche_z = fw_z_start + fw_h / 2;
 
     difference() {
         union() {
-            // Panneau Kumiko gravé sur la face avant (y = -wall_t, qui repose sur z = 0 à plat)
-            translate([0, -wall_t, fw_z_start + fw_h / 2])
-                rotate([-90, 0, 0])
+            // Panneau Kumiko en bas-relief vers -Y (sur le dessus quand imprimé à plat)
+            translate([0, 0, fw_z_start + fw_h / 2])
+                rotate([90, 0, 0])
                     kumiko_panel(
                         fw_w, fw_h,
-                        backing_t, deboss_d,
+                        backing_t, relief_t,
                         kumiko_cell_s, kumiko_rib_w, kumiko_frame_w,
-                        deboss = true
+                        deboss = false
                     );
 
-            // Cartouche plein sur la face avant pour accueillir la gravure "刺し子"
+            // Plaque de base du cartouche
             if (show_label) {
-                translate([-cartouche_w / 2, -wall_t, cartouche_z - cartouche_h / 2])
-                    cube([cartouche_w, wall_t, cartouche_h]);
+                translate([0, -backing_t / 2, cartouche_z])
+                    cube([cartouche_w, backing_t, cartouche_h], center = true);
             }
 
-            // Ajouts du module de fermeture choisi (hors loquet rotatif qui va dans la poche)
-            if (closure_type == "snap") {
-                closure_snap_front_add(inner_w, wall_t, box_h, pip_gap);
-            } else if (closure_type == "magnet") {
-                closure_magnet_front_add(inner_w, wall_t, box_h, pip_gap, magnet_d, magnet_h);
-            }
+            // Renforts pleins aux 2 angles pour sceller le fond des poches aimants
+            closure_magnet_front_add(inner_w, wall_t, box_h, pip_gap, magnet_d, magnet_h);
         }
 
-        // Dégagement pour les segments fixes (A) de la charnière avant
-        translate([0, 0, wall_t])
-            pip_hinge_clearance_x(front_hinge_len, hinge_r, pip_gap, 0.4, 5, cut_part = "A");
-
-        // Soustractions du module de fermeture choisi
-        if (closure_type == "snap") {
-            closure_snap_front_sub(inner_w, wall_t, box_h, pip_gap);
-        } else if (closure_type == "magnet") {
-            closure_magnet_front_sub(inner_w, wall_t, box_h, pip_gap, magnet_d, magnet_h);
-        } else if (closure_type == "latch") {
-            closure_latch_front_sub(inner_w, wall_t, box_h, pip_gap);
-        }
-
-        // Gravure du texte "刺し子" + rainure de cadre sur le cartouche avant
+        // Évidement du relief Asanoha dans la zone du cartouche
         if (show_label) {
-            translate([0, -wall_t - 0.05, cartouche_z])
-                rotate([-90, 0, 0])
-                    linear_extrude(height = deboss_d + 0.05) {
-                        // Bordure gravée autour du cartouche
-                        difference() {
-                            square([cartouche_w - 2.0, cartouche_h - 2.0], center = true);
-                            square([cartouche_w - 3.6, cartouche_h - 3.6], center = true);
-                        }
-                        // Texte centré + furigana Hiragana au-dessus (miroir Y pour compenser rotate([-90,0,0]))
-                        f1_size = max(3.1, label_size * 0.42);
-                        mirror([0, 1, 0]) {
-                            translate([0, has_f1 ? -f1_size * 0.45 : 0])
-                                text(
-                                    label_text,
-                                    size = label_size,
-                                    font = label_font,
-                                    halign = "center",
-                                    valign = "center",
-                                    $fn = 24
-                                );
-                            if (has_f1) {
-                                translate([0, label_size * 0.68])
-                                    text(
-                                        label_furigana,
-                                        size = f1_size,
-                                        font = label_font,
-                                        halign = "center",
-                                        valign = "center",
-                                        $fn = 20
-                                    );
-                            }
-                        }
-                    }
+            translate([0, -backing_t - relief_t / 2 - 0.1, cartouche_z])
+                cube([cartouche_w - 2.0, relief_t + 0.2, cartouche_h - 2.0], center = true);
+        }
+
+        // Poches aimants encastrées à plat dans la façade
+        closure_magnet_front_sub(inner_w, wall_t, box_h, pip_gap, magnet_d, magnet_h);
+
+        // 2 encoches basses pour les tenons de maintien du corps (jeu 0,25 mm)
+        for (sx = [-1, 1]) {
+            translate([sx * 35 - 3.25, -1.85, 0.15])
+                cube([6.5, 1.9, 1.75]);
         }
     }
 
-    // Charnière avant (partie B - mobile) ajoutée après le dégagement
-    translate([0, 0, wall_t])
-        pip_hinge_x(
-            len = front_hinge_len,
-            r_outer = hinge_r,
-            clearance = hinge_clearance,
-            segments = 5,
-            part = "B",
-            arm_dir = [-0.35, 1],
-            arm_len = 4.0,
-            arm_thick = 2.8
-        );
-
-    // Loquet rotatif ajouté après l'évidement de sa poche
-    if (closure_type == "latch") {
-        closure_latch_front_add(inner_w, wall_t, box_h, hinge_clearance);
+    // Cadre et texte "刺し子" + furigana "さしこ" en relief sur le cartouche
+    if (show_label) {
+        f1_size = max(3.1, label_size * 0.42);
+        translate([0, -backing_t + 0.05, cartouche_z])
+            rotate([90, 0, 0])
+                linear_extrude(height = relief_t + 0.05) {
+                    difference() {
+                        square([cartouche_w, cartouche_h], center = true);
+                        square([cartouche_w - 2.4, cartouche_h - 2.4], center = true);
+                    }
+                    translate([0, has_f1 ? -f1_size * 0.45 : 0])
+                        text(
+                            label_text,
+                            size = label_size,
+                            font = label_font,
+                            halign = "center",
+                            valign = "center",
+                            $fn = 24
+                        );
+                    if (has_f1) {
+                        translate([0, label_size * 0.68])
+                            text(
+                                label_furigana,
+                                size = f1_size,
+                                font = label_font,
+                                halign = "center",
+                                valign = "center",
+                                $fn = 20
+                            );
+                    }
+                }
     }
 }
 
 // ============================================================================
-// 3. Vantail japonais gauche ou droit (modélisé en position fermée)
+// 3. Couvercle amovible aimanté (imprimé à plat, relief sur le dessus)
 // ============================================================================
-module door_closed(side = -1) {
-    // side = -1 (gauche), +1 (droite)
-    door_hinge_len = min(100, outer_d - 16);
-    hinge_x = side * (outer_w / 2 - wall_t);
-    door_x_start = abs(hinge_x) - 0.5; // petit jeu côté charnière
-    door_w = door_x_start - pip_gap / 2;
-    door_cx = side * (pip_gap / 2 + door_w / 2);
+module lid_closed() {
+    lid_y_start = -wall_t;
+    lid_y_end = inner_d + wall_t;
+    lid_d = lid_y_end - lid_y_start;
+    lid_cy = (lid_y_start + lid_y_end) / 2;
 
     difference() {
         union() {
-            // Panneau Kumiko sur le dessus (relief vers +Z quand fermé)
-            translate([door_cx, y_mid, box_h])
-                rotate([0, 0, 90])
-                    kumiko_panel(
-                        outer_d, door_w,
-                        backing_t, relief_t,
-                        kumiko_cell_s, kumiko_rib_w, kumiko_frame_w
-                    );
+            // Panneau Kumiko complet en relief sur le dessus (z = box_h + 0.2 .. box_h + wall_t)
+            translate([0, lid_cy, box_h + 0.2])
+                kumiko_panel(
+                    outer_w, lid_d,
+                    backing_t - 0.2, relief_t,
+                    kumiko_cell_s, kumiko_rib_w, kumiko_frame_w
+                );
 
-            // Ajouts du module de fermeture choisi
-            if (closure_type == "snap") {
-                closure_snap_door_add(side, outer_w, outer_d, wall_t, box_h, pip_gap);
-            } else if (closure_type == "magnet") {
-                closure_magnet_door_add(side, outer_w, inner_d, wall_t, box_h, magnet_d, magnet_h, inner_w, pip_gap);
-            }
+            // Renforts pleins côté plateau pour sceller le fond des poches aimants
+            closure_magnet_lid_add(inner_w, inner_d, wall_t, box_h, pip_gap, magnet_d);
         }
 
-        // Dégagement pour les segments fixes (A) de la charnière du vantail
-        translate([hinge_x, y_mid, box_h])
-            rotate([0, 0, 90])
-                pip_hinge_clearance_x(door_hinge_len, hinge_r, pip_gap, 0.4, 5, cut_part = "A");
+        // Poches aimants sur la face inférieure du couvercle (z = 0 sur le plateau)
+        closure_magnet_lid_sub(inner_w, inner_d, wall_t, box_h, pip_gap, magnet_d, magnet_h);
 
-        // Soustractions du module de fermeture choisi
-        if (closure_type == "magnet") {
-            closure_magnet_door_sub(side, outer_w, inner_d, wall_t, box_h, magnet_d, magnet_h, inner_w, pip_gap);
-        } else if (closure_type == "latch") {
-            closure_latch_door_sub(side, outer_w, outer_d, wall_t, box_h, pip_gap);
+        // Trous borgnes de centrage pour les 2 pions arrière de la boîte
+        for (sx = [-1, 1]) {
+            translate([sx * (outer_w * 0.25), inner_d + backing_t / 2, box_h + 0.15])
+                cylinder(h = 2.0, r1 = 2.0, r2 = 1.2, $fn = 24);
         }
     }
-
-    // Charnière du vantail (partie B - mobile) ajoutée après le dégagement
-    translate([hinge_x, y_mid, box_h])
-        rotate([0, 0, 90])
-            pip_hinge_x(
-                len = door_hinge_len,
-                r_outer = hinge_r,
-                clearance = hinge_clearance,
-                segments = 5,
-                part = "B",
-                arm_dir = [side, 0.55],
-                arm_len = 3.5,
-                arm_thick = wall_t
-            );
 }
 
 // ============================================================================
-// Modules de positionnement (impression vs aperçu)
+// Modules de positionnement (impression à plat vs aperçu coffret)
 // ============================================================================
 module placed_front_wall() {
-    front_angle = print_layout ? 90 : preview_front_angle;
-    translate([0, 0, wall_t])
-        rotate([front_angle, 0, 0])
-            translate([0, 0, -wall_t])
+    if (print_layout) {
+        y_off = (render_part == "front") ? 0 : -(box_h + 12);
+        translate([0, y_off, 0])
+            rotate([-90, 0, 0])
                 front_wall_closed();
+    } else {
+        translate([0, -0.2 - preview_front_pull, 0])
+            front_wall_closed();
+    }
 }
 
-module placed_door(sx) {
-    door_angle = print_layout ? 90 : preview_door_angle;
-    hx = sx * (outer_w / 2 - wall_t);
-    translate([hx, 0, box_h])
-        rotate([0, sx * door_angle, 0])
-            translate([-hx, 0, -box_h])
-                door_closed(side = sx);
+module placed_lid() {
+    if (print_layout) {
+        x_off = (render_part == "lid") ? 0 : outer_w + 15;
+        y_off = (render_part == "lid") ? -y_mid : 0;
+        translate([x_off, y_off, -(box_h + 0.2)])
+            lid_closed();
+    } else {
+        translate([0, 0, preview_lid_lift])
+            lid_closed();
+    }
 }
 
 // ============================================================================
@@ -462,8 +375,5 @@ if (render_part == "all" || render_part == "base")
 if (render_part == "all" || render_part == "front")
     placed_front_wall();
 
-if (render_part == "all" || render_part == "door_left")
-    placed_door(-1);
-
-if (render_part == "all" || render_part == "door_right")
-    placed_door(1);
+if (render_part == "all" || render_part == "lid")
+    placed_lid();
