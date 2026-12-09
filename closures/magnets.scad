@@ -57,7 +57,7 @@ module closure_magnet_box_sub(inner_w, inner_d, wall_t, box_h, pip_gap, mag_d = 
     }
 }
 
-// --- 1. Côté Façade avant amovible (poches encastrées à plat dans y = -wall_t..0, 0 saillie) ---
+// --- 1. Côté Façade avant (poches encastrées à plat dans y = -wall_t..0, 0 saillie) ---
 module closure_magnet_front_add(inner_w, wall_t, box_h, pip_gap, mag_d = 6.2, mag_h = 2.2) {
     boss_s = mag_d + 2.4;
     z_front_mag = box_h - (mag_d / 2 + mag_h + 1.0);

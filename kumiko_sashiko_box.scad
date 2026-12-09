@@ -73,14 +73,13 @@ label2_place = "bottom"; // ["bottom", "back"]
 label_font = "Noto Serif CJK JP:style=Bold";
 
 /* [Aimants] */
-// Diamètre de la poche aimant (mm, ex: 6.2 pour aimant Ø6 mm)
-magnet_d = 6.2; // [4.0:0.1:10.5]
+// Diamètre de la poche aimant (mm, ex: 8.2 pour aimant Ø8 mm renforcé, ou 6.2 pour Ø6 mm)
+magnet_d = 8.2; // [4.0:0.1:10.5]
 // Profondeur de la poche aimant (mm, ex: 2.2 pour aimant 2 mm)
 magnet_h = 2.2; // [1.2:0.1:4.0]
 
 /* [Paramètres dérivés] */
 wall_t = backing_t + relief_t;
-front_boss_space = 0; // Les plots d'angle sont entièrement au-dessus de la pile
 inner_w = stencil_w + 2 * inner_clearance;
 inner_d = stencil_d + 2 * inner_clearance;
 inner_h = stack_h + (magnet_d + 4.2) + (magnet_d + 2.4 - wall_t + 2.6) + 1.0;
@@ -96,9 +95,9 @@ y_mid = inner_d / 2;
 module base_box() {
     difference() {
         union() {
-            // Fond plein
-            translate([-outer_w / 2, 0, 0])
-                cube([outer_w, inner_d + wall_t, bottom_t]);
+            // Fond plein (s'étend sous la façade avant jusqu'à y = -wall_t)
+            translate([-outer_w / 2, -wall_t, 0])
+                cube([outer_w, inner_d + 2 * wall_t, bottom_t]);
 
             // Paroi gauche (motif Kumiko vers -X)
             translate([-outer_w / 2 + wall_t, y_mid, box_h / 2])
@@ -132,20 +131,10 @@ module base_box() {
                 translate([sx * (outer_w * 0.25), inner_d + backing_t / 2, box_h])
                     cylinder(h = 1.6, r1 = 1.6, r2 = 0.9, $fn = 24);
             }
-
-            // 2 tenons de maintien mécanique en bas de la façade avant (sous z = bottom_t)
-            for (sx = [-1, 1]) {
-                hull() {
-                    translate([sx * 35 - 3.0, -0.1, 0])
-                        cube([6.0, 0.2, 1.6]);
-                    translate([sx * 35 - 2.6, -1.6, 0])
-                        cube([5.2, 0.2, 1.4]);
-                }
-            }
         }
 
         // Chanfrein d'accès avant sur le fond pour saisir le dernier gabarit
-        translate([-inner_w / 2 + 14, front_boss_space + 0.5, bottom_t - 0.8])
+        translate([-inner_w / 2 + 14, 1.0, bottom_t - 0.8])
             rotate([-6, 0, 0])
                 cube([inner_w - 28, 7, 2]);
 
@@ -218,15 +207,21 @@ module base_box() {
 
         // Poches aimants sur le corps
         closure_magnet_box_sub(inner_w, inner_d, wall_t, box_h, pip_gap, magnet_d, magnet_h);
+
+        // 3 logements ronds borgnes (cachés par dessous et devant, z = 0.6..bottom_t)
+        for (px = [-40, 0, 40]) {
+            translate([px, -1.4, 0.6])
+                cylinder(h = bottom_t - 0.55, d = 2.8, $fn = 28);
+        }
     }
 }
 
 // ============================================================================
-// 2. Façade avant amovible aimantée (imprimée à plat, relief & texte dessus)
+// 2. Façade avant coulissante (imprimée à plat, zéro surplomb, zéro pont)
 // ============================================================================
 module front_wall_closed() {
     fw_w = inner_w - 2 * pip_gap;
-    fw_z_start = 0.2;
+    fw_z_start = bottom_t + 0.1;
     fw_h = box_h - fw_z_start - 0.3;
     has_f1 = (label_furigana != "");
     cartouche_w = min(fw_w * 0.70, max(24.0, label_size * len(label_text) * 2.0));
@@ -263,11 +258,16 @@ module front_wall_closed() {
 
         // Poches aimants encastrées à plat dans la façade
         closure_magnet_front_sub(inner_w, wall_t, box_h, pip_gap, magnet_d, magnet_h);
+    }
 
-        // 2 encoches basses pour les tenons de maintien du corps (jeu 0,25 mm)
-        for (sx = [-1, 1]) {
-            translate([sx * 35 - 3.25, -1.85, 0.15])
-                cube([6.5, 1.9, 1.75]);
+    // 3 goupilles rondes / tétines sous la façade avant (centrées en y=-1.2 -> z_min=0 à plat)
+    for (px = [-40, 0, 40]) {
+        translate([px, -1.2, fw_z_start]) {
+            rotate([180, 0, 0]) {
+                cylinder(h = 1.1, d = 2.4, $fn = 28);
+                translate([0, 0, 1.1])
+                    cylinder(h = 0.5, d1 = 2.4, d2 = 1.6, $fn = 28);
+            }
         }
     }
 

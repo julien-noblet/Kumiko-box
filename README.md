@@ -12,7 +12,8 @@ Boîte cadeau paramétrable en OpenSCAD pour ranger des gabarits de Sashiko (`12
 
 Sur les pièces `"front"` et `"lid"`, ajoutez un **changement de couleur (M600) à `Z = 2,20 mm`** : le fond reste dans la couleur principale (ex. bois foncé/noir) et tout le motif Kumiko + `"刺し子 / さしこ"` ressort dans la couleur d'accent (ex. doré/crème).
 
-## Assemblage
+## Assemblage et verrouillage
 
-1. Collez les 12 aimants `Ø6×2 mm` dans leurs poches (4 paires pour le couvercle, 2 paires pour la façade avant — vérifiez la polarité avant collage).
-2. Posez la façade avant et le couvercle : tout s'aligne et tient magnétiquement, sans aucune charnière visible.
+1. Collez les aimants `Ø8×2 mm` (ou `Ø6×2 mm` en réglant `magnet_d = 6.2`) dans leurs poches (4 paires pour le couvercle, 2 paires pour la façade avant — vérifiez la polarité avant collage).
+2. **Façade avant à goupilles rondes (tétines)** : insérez les 3 tétines cylindriques situées sous la façade avant dans les 3 trous du seuil du corps ; les aimants `Ø8×2 mm` du haut la plaquent contre les plots d'angle, et le couvercle posé par-dessus l'empêche de se soulever.
+3. Posez le couvercle sur ses 2 pions coniques arrière.

@@ -9,7 +9,7 @@ check = "none";
 
 // Volume occupé par la pile de gabarits à l'intérieur de la boîte
 module stencil_volume() {
-    translate([-stencil_w / 2, front_boss_space + inner_clearance, bottom_t + 0.01])
+    translate([-stencil_w / 2, inner_clearance, bottom_t + 0.01])
         cube([stencil_w, stencil_d, stack_h]);
 }
 
