@@ -1,0 +1,34 @@
+{
+    "fileFormatVersion": "1",
+    "parameterSets": {
+        "New set 1": {
+            "backing_t": "2",
+            "bottom_t": "2.3999999999999999",
+            "inner_clearance": "1",
+            "kumiko_cell_s": "22",
+            "kumiko_frame_w": "4",
+            "kumiko_rib_w": "1.3999999999999999",
+            "label2_furigana": "ノエミ",
+            "label2_place": "bottom",
+            "label2_size": "12",
+            "label2_text": "乃衣美",
+            "label_font": "Noto Serif CJK JP:style=Bold",
+            "label_furigana": "さしこ",
+            "label_size": "12",
+            "label_text": "刺し子",
+            "magnet_d": "6.2000000000000002",
+            "magnet_h": "2.2000000000000002",
+            "pip_gap": "0.45000000000000001",
+            "preview_front_pull": "0",
+            "preview_lid_lift": "0",
+            "print_layout": "false",
+            "relief_t": "1.2",
+            "render_part": "front",
+            "show_label": "true",
+            "show_label2": "true",
+            "stack_h": "50",
+            "stencil_d": "125",
+            "stencil_w": "125"
+        }
+    }
+}
